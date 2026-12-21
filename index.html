@@ -105,6 +105,16 @@
   .mirror-tip{color:var(--sub);font-size:12.5px}
   .mirror-tip b{color:#8fd4ff}
 
+  /* 终极方案 · 临时国内 */
+  .ult-btn{position:relative;display:inline-flex;align-items:center;gap:9px;padding:15px 34px;border-radius:999px;text-decoration:none;
+    font-size:16px;font-weight:800;color:#1a1000;background:linear-gradient(120deg,#ffd479,#ffb43d 55%,#ff9d1e);
+    box-shadow:0 10px 30px rgba(255,170,50,.42);transition:.28s;overflow:hidden}
+  .ult-btn::before{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);
+    animation:ultShine 2.8s ease-in-out infinite}
+  @keyframes ultShine{0%{left:-120%}55%{left:130%}100%{left:130%}}
+  .ult-btn:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 16px 40px rgba(255,170,50,.62)}
+  .ult-btn span.tagx{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:rgba(26,16,0,.82);color:#ffd479}
+
   .mk-mask{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;padding:20px;
     background:rgba(4,7,16,.74);backdrop-filter:blur(10px)}
   .mk-mask.open{display:flex}
@@ -212,6 +222,7 @@
     <p class="sec-sub">电脑版 · 安卓版 · 重制测试版均已就绪（星云自有版本）</p>
     <div class="mirror-bar">
       <button class="mirror-btn" id="mirrorOpen">国内镜像下载</button>
+      <a class="ult-btn" href="https://4khdp10614yq7.doubao.link/app/app_17me2t9vfhz" target="_blank" rel="noopener">终极方案 · 临时国内<span class="tagx">应急</span></a>
       <span class="mirror-tip">走国内节点加速，<b>不用翻墙</b>，自动挑最快线路</span>
     </div>
     <div class="dl-grid">
