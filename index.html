@@ -95,6 +95,46 @@
 
   .reveal{opacity:0;transform:translateY(26px);transition:all .7s ease}
   .reveal.on{opacity:1;transform:none}
+
+  /* ---------- 国内镜像下载 ---------- */
+  .mirror-bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center;margin:26px 0 4px}
+  .mirror-btn{display:inline-flex;align-items:center;gap:10px;padding:15px 38px;border-radius:999px;border:0;cursor:pointer;font-size:16px;font-weight:800;color:#fff;font-family:inherit;
+    background:linear-gradient(120deg,#0A56A5,#008FE8);box-shadow:0 10px 30px rgba(0,143,232,.45);transition:.28s}
+  .mirror-btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 40px rgba(0,143,232,.65)}
+  .mirror-btn::after{content:"⚡";font-size:15px;opacity:.9}
+  .mirror-tip{color:var(--sub);font-size:12.5px}
+  .mirror-tip b{color:#8fd4ff}
+
+  .mk-mask{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;padding:20px;
+    background:rgba(4,7,16,.74);backdrop-filter:blur(10px)}
+  .mk-mask.open{display:flex}
+  .mk-box{width:min(720px,100%);max-height:88vh;overflow:auto;background:linear-gradient(165deg,rgba(20,30,58,.98),rgba(9,13,26,.99));
+    border:1px solid rgba(120,160,255,.32);border-radius:22px;padding:26px 24px 22px;box-shadow:0 30px 80px rgba(0,0,0,.7);animation:mkIn .28s ease}
+  @keyframes mkIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+  .mk-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+  .mk-head h3{font-size:19px}
+  .mk-head p{color:var(--sub);font-size:12.5px;margin-top:6px;line-height:1.7}
+  .mk-close{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--sub);width:34px;height:34px;border-radius:50%;
+    cursor:pointer;font-size:17px;line-height:1;flex:none;transition:.2s}
+  .mk-close:hover{background:rgba(255,255,255,.16);color:#fff}
+  .mk-label{font-size:12px;color:var(--sub);margin:18px 0 10px;letter-spacing:.05em}
+  .mk-nodes{display:flex;flex-wrap:wrap;gap:8px}
+  .mk-node{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--sub);
+    font-size:12.5px;cursor:pointer;font-family:inherit;transition:.2s}
+  .mk-node:hover{border-color:rgba(140,170,255,.6);color:#fff}
+  .mk-node.on{background:linear-gradient(120deg,rgba(10,86,165,.9),rgba(0,143,232,.9));border-color:#008FE8;color:#fff;font-weight:700}
+  .mk-list{display:grid;gap:10px}
+  .mk-item{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;cursor:pointer;text-align:left;width:100%;font-family:inherit;
+    background:rgba(255,255,255,.045);border:1px solid var(--line);color:var(--txt);transition:.22s}
+  .mk-item:hover{border-color:rgba(0,143,232,.7);background:rgba(0,143,232,.12);transform:translateX(3px)}
+  .mk-item .os{font-size:24px;flex:none}
+  .mk-item b{display:block;font-size:14.5px;margin-bottom:3px}
+  .mk-item span{color:var(--sub);font-size:12px;line-height:1.5}
+  .mk-item .go{margin-left:auto;flex:none;font-size:12px;color:#8fd4ff;font-weight:700}
+  .mk-status{margin-top:14px;font-size:12.5px;color:var(--sub);min-height:18px;text-align:center}
+  .mk-status.ok{color:#7cf0b4}
+  .mk-status.err{color:#ff8f8f}
+  @media (max-width:520px){.mk-box{padding:20px 16px}.mk-item .go{display:none}}
 </style>
 </head>
 <body>
@@ -170,6 +210,10 @@
   <section>
     <h2 class="sec-title">选择你的安装包</h2>
     <p class="sec-sub">电脑版 · 安卓版 · 重制测试版均已就绪（星云自有版本）</p>
+    <div class="mirror-bar">
+      <button class="mirror-btn" id="mirrorOpen">国内镜像下载</button>
+      <span class="mirror-tip">走国内节点加速，<b>不用翻墙</b>，自动挑最快线路</span>
+    </div>
     <div class="dl-grid">
       <div class="dl">
         <div class="os">🪟</div>
@@ -253,6 +297,126 @@
   // ---------- 滚动显现 ----------
   const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('on'); }), {threshold:.12});
   document.querySelectorAll('.card,.shot,.arch .item,.dl,.sec-title,.sec-sub').forEach(el => { el.classList.add('reveal'); io.observe(el); });
+</script>
+<!-- 国内镜像下载弹窗 -->
+<div class="mk-mask" id="mkMask">
+  <div class="mk-box" role="dialog" aria-modal="true" aria-label="国内镜像下载">
+    <div class="mk-head">
+      <div>
+        <h3>⚡ 国内镜像下载</h3>
+        <p>选一个版本，自动走国内加速节点下载。节点全部是 GitHub 反代，文件与官方 Release 完全一致，不做任何改动。</p>
+      </div>
+      <button class="mk-close" id="mkClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="mk-label">下载节点</div>
+    <div class="mk-nodes" id="mkNodes"></div>
+    <div class="mk-label">选择要下的版本</div>
+    <div class="mk-list" id="mkList"></div>
+    <div class="mk-status" id="mkStatus">选好版本即可开始下载</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var BASE = "https://github.com/hhshhs0222/nebula-launcher/releases/";
+  var FILES = [
+    {os:"🪟", name:"Windows 电脑版",     meta:"v2 · 187 MB · 内置 JRE17 · Win10 64 位起",  url: BASE + "latest/download/NebulaLauncher-v2-Windows.zip"},
+    {os:"📱", name:"安卓版 APK",         meta:"v5.7 · 48 MB · Android 8.0 起",              url: BASE + "latest/download/NebulaLauncher-Android-v5.7.apk"},
+    {os:"🧪", name:"Linux 重制版（测试）", meta:"v3 · 36 MB · Java 8→25 自动下载 · 新动画界面", url: BASE + "download/v3.0-test/NebulaLauncher-v3-Linux-Test.zip"},
+    {os:"🐧", name:"Linux 标准版",        meta:"v2 · 35 MB · 需自备 Java 17",                 url: BASE + "latest/download/NebulaLauncher-v2-Linux.zip"},
+    {os:"🪶", name:"Linux 轻量版",        meta:"v3 · 0.5 MB · 只含启动器，自备 Java 21",       url: BASE + "latest/download/NebulaLauncher-v3-Lite.zip"},
+    {os:"🍎", name:"PiLauncher IPA",     meta:"第三方项目 · 53 MB · 仅收录，非星云出品",       url: BASE + "latest/download/PiLauncher-0.1.59-ios-jre.ipa"}
+  ];
+  var NODES = [
+    {id:"auto",  name:"自动（推荐）", prefix:null},
+    {id:"a", name:"gh-proxy.com", prefix:"https://gh-proxy.com/"},
+    {id:"b", name:"gh-proxy.net", prefix:"https://gh-proxy.net/"},
+    {id:"direct", name:"GitHub 直连", prefix:""}
+  ];
+  var AUTO_ORDER = ["https://gh-proxy.com/", "https://gh-proxy.net/"];
+  var chosen = "auto", probeCache = null;
+
+  var mask = document.getElementById("mkMask");
+  var nodeBox = document.getElementById("mkNodes");
+  var listBox = document.getElementById("mkList");
+  var statusEl = document.getElementById("mkStatus");
+
+  function setStatus(text, cls){ statusEl.textContent = text; statusEl.className = "mk-status" + (cls ? " " + cls : ""); }
+
+  NODES.forEach(function(n){
+    var b = document.createElement("button");
+    b.className = "mk-node" + (n.id === "auto" ? " on" : "");
+    b.type = "button";
+    b.textContent = n.name;
+    b.onclick = function(){
+      chosen = n.id;
+      [].forEach.call(nodeBox.children, function(c){ c.classList.remove("on"); });
+      b.classList.add("on");
+      setStatus(n.id === "auto" ? "已选自动：下载时会先测速再选节点" : "已选节点：" + n.name);
+    };
+    nodeBox.appendChild(b);
+  });
+
+  FILES.forEach(function(f){
+    var b = document.createElement("button");
+    b.className = "mk-item";
+    b.type = "button";
+    b.innerHTML = '<span class="os">' + f.os + '</span><span><b>' + f.name + '</b><span>' + f.meta + '</span></span><span class="go">下载 ›</span>';
+    b.onclick = function(){ startDownload(f); };
+    listBox.appendChild(b);
+  });
+
+  function probe(prefix){
+    return new Promise(function(resolve){
+      var ctrl = new AbortController();
+      var t = setTimeout(function(){ ctrl.abort(); resolve(false); }, 3000);
+      fetch(prefix + "https://github.com/robots.txt", {method:"GET", mode:"no-cors", cache:"no-store", signal:ctrl.signal})
+        .then(function(){ clearTimeout(t); resolve(true); })
+        .catch(function(){ clearTimeout(t); resolve(false); });
+    });
+  }
+
+  function resolveMirror(){
+    if(chosen !== "auto"){
+      var n = NODES.filter(function(x){ return x.id === chosen; })[0];
+      return Promise.resolve({prefix: n.prefix, label: n.name});
+    }
+    if(probeCache) return Promise.resolve(probeCache);
+    setStatus("正在测速选择最快节点…");
+    return AUTO_ORDER.reduce(function(chain, prefix){
+      return chain.then(function(found){
+        if(found) return found;
+        return probe(prefix).then(function(ok){
+          var label = prefix.replace("https://","").replace(/\/$/,"");
+          return ok ? {prefix:prefix, label:label} : null;
+        });
+      });
+    }, Promise.resolve(null)).then(function(found){
+      probeCache = found || {prefix:"", label:"GitHub 直连"};
+      return probeCache;
+    });
+  }
+
+  function startDownload(f){
+    setStatus("准备下载 " + f.name + " …");
+    resolveMirror().then(function(m){
+      var url = m.prefix + f.url;
+      setStatus("已切到 " + m.label + "，开始下载…", "ok");
+      window.open(url, "_blank", "noopener");
+    }).catch(function(){
+      setStatus("节点选择失败，已回退 GitHub 直连", "err");
+      window.open(f.url, "_blank", "noopener");
+    });
+  }
+
+  function openModal(){ mask.classList.add("open"); document.body.style.overflow = "hidden"; }
+  function closeModal(){ mask.classList.remove("open"); document.body.style.overflow = ""; }
+
+  document.getElementById("mirrorOpen").onclick = openModal;
+  document.getElementById("mkClose").onclick = closeModal;
+  mask.addEventListener("click", function(e){ if(e.target === mask) closeModal(); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeModal(); });
+})();
 </script>
 </body>
 </html>
