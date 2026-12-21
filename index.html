@@ -226,10 +226,16 @@
       <span class="mirror-tip">走国内节点加速，<b>不用翻墙</b>，自动挑最快线路</span>
     </div>
     <div class="dl-grid">
+      <div class="dl" style="border-color:#0A56A5;box-shadow:0 0 0 1px rgba(0,143,232,.35) inset;">
+        <div class="os">🪟</div>
+        <h3>Windows 版 · 免 Java</h3>
+        <p><b>0.5 MB，推荐。</b>包内不带 Java：启动时自动识别你电脑上已装的 Java 21+，没有就自动装一份；游戏要的别的版本也自动补。</p>
+        <a class="btn" href="https://github.com/hhshhs0222/nebula-launcher/releases/latest/download/NebulaLauncher-v3.1-Windows-NoJava.zip" target="_blank" rel="noopener">下载 Windows 免 Java 版</a>
+      </div>
       <div class="dl">
         <div class="os">🪟</div>
-        <h3>Windows 版</h3>
-        <p>内置 JRE17 运行环境，双击 NebulaLauncher.exe 即用，无需单独装 Java。</p>
+        <h3>Windows 版 · 内置 JRE17</h3>
+        <p>v2 老包，196 MB，自带运行环境，解压双击即用，无需联网装 Java。只在免 Java 版跑不起来时用。</p>
         <a class="btn" href="https://github.com/hhshhs0222/nebula-launcher/releases/latest/download/NebulaLauncher-v2-Windows.zip" target="_blank" rel="noopener">下载 Windows 安装包</a>
       </div>
       <div class="dl">
@@ -331,7 +337,8 @@
 (function(){
   var BASE = "https://github.com/hhshhs0222/nebula-launcher/releases/";
   var FILES = [
-    {os:"🪟", name:"Windows 电脑版",     meta:"v2 · 187 MB · 内置 JRE17 · Win10 64 位起",  url: BASE + "latest/download/NebulaLauncher-v2-Windows.zip"},
+    {os:"🪟", name:"Windows 免 Java 版（推荐）", meta:"0.5 MB · 自动识别 / 自动安装 Java 21+", url: BASE + "latest/download/NebulaLauncher-v3.1-Windows-NoJava.zip"},
+    {os:"🪟", name:"Windows 电脑版（内置 JRE17）", meta:"v2 · 187 MB · 自带运行环境 · Win10 64 位起",  url: BASE + "latest/download/NebulaLauncher-v2-Windows.zip"},
     {os:"📱", name:"安卓版 APK",         meta:"v5.7 · 48 MB · Android 8.0 起",              url: BASE + "latest/download/NebulaLauncher-Android-v5.7.apk"},
     {os:"🧪", name:"Linux 重制版（测试）", meta:"v3 · 36 MB · Java 8→25 自动下载 · 新动画界面", url: BASE + "download/v3.0-test/NebulaLauncher-v3-Linux-Test.zip"},
     {os:"🐧", name:"Linux 标准版",        meta:"v2 · 35 MB · 需自备 Java 17",                 url: BASE + "latest/download/NebulaLauncher-v2-Linux.zip"},
